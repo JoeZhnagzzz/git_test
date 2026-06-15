@@ -1,0 +1,137 @@
+一、Claude Code 中 .md 文件的典型用途
+文件	作用	如何处理
+README.md	项目说明、快速开始	每次新增功能后及时更新
+TODO.md / TASKS.md	待办清单、当前进度	让 Claude 根据你提出的需求自动更新
+DESIGN.md	架构设计、技术决策	重大修改前先更新设计，再写代码
+PROGRESS.md	进度日志（类似开发日报）	让 Claude 自动记录每次修改的内容和原因
+BUGS.md	已知问题记录	遇到 bug 先记这里，修复后标记完成
+PROMPTS.md	你对 Claude 的有效提示词存档	方便后续复用
+二、最佳实践：让 Claude 自己维护 .md 文件
+1. 开始时：明确要求 Claude 遵循“文档先行”
+在对话开始时说：
+
+“请你在修改任何代码前，先更新对应的 .md 文件（如 DESIGN.md、TODO.md），并记录修改原因。”
+
+2. 修改代码时：让 Claude 同步更新 README
+示例指令：
+
+“我新增了一个 export_to_csv 函数。请帮我：
+
+实现代码
+
+更新 README.md，在‘使用方法’一节添加该函数的示例
+
+更新 CHANGELOG.md，记录这次修改”
+
+3. 任务追踪：用 TODO.md 管理进度
+让 Claude 帮你维护 TODO 列表：
+
+初始指令：
+
+“请扫描当前项目，生成一个 TODO.md，列出接下来需要做的 5 件事，用 - [ ] 格式”
+
+修改后：
+
+“我完成了功能 A，请把 TODO.md 中对应项改成 - [x]，并在后面加上完成时间”
+
+4. 错误复盘：强制更新 BUGS.md
+当 Claude 写的代码出错时：
+
+“刚才你写的函数有 bug，报错是 KeyError。请在 BUGS.md 中记录：原因、修复方法、如何避免。然后再给我正确的代码。”
+
+三、典型工作流示例（对话实录）
+你：
+
+“我想给这个项目增加一个日志功能，要求能记录 INFO 和 ERROR 级别。修改前请先更新 DESIGN.md。”
+
+Claude 会做：
+
+读取 DESIGN.md 现有内容
+
+追加一节：
+
+markdown
+## 日志模块（2025-06-08 新增）
+- 使用 `logging` 标准库
+- 支持 INFO / ERROR 级别
+- 日志文件路径：`logs/app.log`
+- 理由：便于生产环境排错
+然后才开始写代码
+
+你：
+
+“代码写完了，请更新 README.md，告诉用户怎么配置日志级别，并在 TODO.md 里标记这个任务完成”
+
+Claude 会做：
+
+在 README.md 添加“配置日志”小节
+
+将 TODO.md 中的“增加日志功能”从 - [ ] 改为 - [x] (2025-06-08)
+
+四、高级技巧
+1. 定义项目级规则（让 Claude 遵守）
+在项目根目录创建 CLAUDE_RULES.md（或 .claude/rules.md）：
+
+markdown
+# Claude Code 行为规则
+
+1. 每次修改代码前，必须先在 CHANGELOG.md 的“未发布”节记录变更摘要
+2. 修改函数签名或 API 时，必须同步更新 README.md 中的示例代码
+3. 发现 bug 时，先记录到 BUGS.md，再修复
+4. 所有 .md 文件使用中文，标题层级不超过三级
+然后告诉 Claude：
+
+“请阅读 CLAUDE_RULES.md，以后按这个规则工作”
+
+2. 让 Claude 生成项目进度报告
+“根据 git diff 和 TODO.md 的变化，生成一份 PROGRESS_20250608.md，包括：
+
+今天完成的任务
+
+遇到的困难
+
+明天的计划”
+
+3. 用 .md 文件作为上下文记忆
+Claude Code 的上下文窗口有限，但可以随时读取文件。把重要信息存到 .md 文件：
+
+text
+CONSTANTS.md
+-----------
+- API_BASE_URL = https://api.example.com
+- 数据库密码存在 .env 文件，不要写死在代码里
+- 项目时间线：6月20日前完成 MVP
+需要时让 Claude：
+
+“读取 CONSTANTS.md 回忆项目约束”
+
+五、常见错误和避免方法
+❌ 错误做法	✅ 正确做法
+让 Claude 修改代码但不说更新文档	明确要求：“改代码同时更新 README”
+.md 文件分散在各处，没有索引	维护一个 INDEX.md 列出所有 .md 及其用途
+让 Claude 写很长的 DESIGN.md 但不维护	保持短小精悍，重大变更才更新
+手动在 .md 里打勾	让 Claude 自动更新 TODO 状态
+把需求、设计、会议记录全部塞进 README	拆分：README（入门）、DESIGN（内幕）、PROGRESS（日志）
+六、检查清单（每次对话结束时）
+在结束 Claude Code 会话前，可以要求：
+
+“请做以下收尾工作：
+
+检查所有我要求更新的 .md 文件是否都已修改
+
+在 CHANGELOG.md 里记录本次会话的变更
+
+如果有未完成事项，更新 TODO.md
+
+把本次对话的关键决策写入 DECISIONS.md（如果存在）”
+
+总结
+在 Claude Code 中处理 .md 文件，核心原则是：
+
+让 Claude 替你维护文档，而不是手动编辑
+
+把 .md 当成项目“活的控制面板”，而不是死文档
+
+用明确的指令要求“改代码的同时改文档”
+
+这样做的结果是：你的项目文档永远不会过时，每次代码变更都有对应的文字记录，而且你自己几乎不花时间维护文档——全交给 Claude 自动完成。
